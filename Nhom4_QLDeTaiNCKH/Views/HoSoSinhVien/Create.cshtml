@@ -1,0 +1,62 @@
+@*
+Nguồn mã: Mã nền nhóm và/hoặc bản tham khảo Module 3 có hỗ trợ AI.
+Chức năng trong file: Giao diện Razor HoSoSinhVien/Create.cshtml.
+Thông tin người trực tiếp thực hiện: Chưa xác nhận; không gán tác giả cá nhân.
+Giữ nguyên thông tin tác giả mã nền khi hợp nhất với repository nhóm.
+Đối chiếu: DOI_CHIEU_DONG_GOP_HAI.md tại thư mục solution.
+*@
+@model Nhom4_QLDeTaiNCKH.Models.ViewModels.NopHoSoViewModel
+@{ViewData["Title"]="Nộp hồ sơ đăng ký";}
+
+<header class="page-heading mb-4">
+    <a class="text-decoration-none" asp-controller="DeTai" asp-action="Details" asp-route-id="@Model.MaDeTai"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Quay lại chi tiết đề tài</a>
+    <span class="section-kicker d-block mt-3">BƯỚC ĐĂNG KÝ</span>
+    <h1 class="h2 mt-2 mb-1">Nộp hồ sơ đăng ký đề tài</h1>
+    <p class="text-muted mb-0">Kiểm tra thông tin và hoàn thiện đề cương sơ bộ trước khi gửi.</p>
+</header>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="card border-0" aria-labelledby="selected-topic-title">
+            <div class="card-body p-4">
+                <span class="section-kicker">ĐỀ TÀI ĐÃ CHỌN</span>
+                <h2 class="h5 mt-2" id="selected-topic-title">@(Model.DeTai?.TenDeTai ?? "Đề tài không tồn tại")</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-5">Bộ môn</dt><dd class="col-7">@Model.DeTai?.BoMon?.TenBoMon</dd>
+                    <dt class="col-5">Hạn đăng ký</dt><dd class="col-7">@Model.DeTai?.HanDangKy.ToString("dd/MM/yyyy")</dd>
+                </dl>
+            </div>
+        </section>
+        <div class="info-box mt-3">
+            <p class="mb-2">Trước khi gửi, vui lòng kiểm tra <a asp-controller="HoSoCaNhan" asp-action="Index">hồ sơ cá nhân</a>.</p>
+            <p class="small text-muted mb-0">Hồ sơ mới được ghi nhận ở trạng thái Chờ duyệt. Hệ thống sẽ kiểm tra điều kiện đăng ký khi tiếp nhận.</p>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <section class="card border-0" aria-labelledby="proposal-form-title">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3" id="proposal-form-title">Thông tin hồ sơ</h2>
+                <form method="post" asp-action="Create">
+                    <input asp-for="MaDeTai" type="hidden" />
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="DeCuongSoBo" class="form-label-custom"></label>
+                        <textarea asp-for="DeCuongSoBo" rows="9" class="form-control form-control-custom" aria-describedby="proposal-hint" placeholder="Mục tiêu, phạm vi, phương pháp và kết quả dự kiến"></textarea>
+                        <div id="proposal-hint" class="form-text">Trình bày rõ nội dung đề cương sơ bộ.</div>
+                        <span asp-validation-for="DeCuongSoBo" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="GhiChu" class="form-label-custom"></label>
+                        <textarea asp-for="GhiChu" rows="3" class="form-control form-control-custom"></textarea>
+                        <span asp-validation-for="GhiChu" class="text-danger small"></span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary-custom"><i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>Nộp hồ sơ</button>
+                        <a class="btn btn-outline-custom" asp-controller="DeTai" asp-action="Details" asp-route-id="@Model.MaDeTai">Hủy, quay lại đề tài</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+@section Scripts {<partial name="_ValidationScriptsPartial"/>}

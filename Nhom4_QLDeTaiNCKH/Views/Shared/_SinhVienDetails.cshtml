@@ -1,0 +1,14 @@
+@model Nhom4_QLDeTaiNCKH.Models.SinhVien
+<dl class="row">
+    <dt class="col-sm-4">Họ và tên</dt><dd class="col-sm-8">@Model.HoTen</dd>
+    <dt class="col-sm-4">Ngày sinh</dt><dd class="col-sm-8">@(Model.NgaySinh?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</dd>
+    <dt class="col-sm-4">Giới tính</dt><dd class="col-sm-8">@Model.GioiTinh</dd>
+    <dt class="col-sm-4">Số điện thoại</dt><dd class="col-sm-8">@Model.SoDienThoai</dd>
+    <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.Email</dd>
+    <dt class="col-sm-4">Địa chỉ</dt><dd class="col-sm-8">@Model.DiaChi</dd>
+    <dt class="col-sm-4">Ngành học</dt><dd class="col-sm-8">@Model.Nganh</dd>
+    <dt class="col-sm-4">Điểm trung bình</dt><dd class="col-sm-8">@Model.DiemTrungBinh</dd>
+    <dt class="col-sm-4">Lĩnh vực quan tâm</dt><dd class="col-sm-8">@Model.LinhVucQuanTam</dd>
+    <dt class="col-sm-4">Kinh nghiệm nghiên cứu</dt><dd class="col-sm-8 pre-wrap-content">@Model.KinhNghiemNghienCuu</dd>
+    <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@(Model.TrangThai ? "Đang hoạt động" : "Ngừng hoạt động")</dd>
+</dl>

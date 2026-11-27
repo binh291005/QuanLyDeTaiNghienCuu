@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    ViewData["MetaDescription"] = "Tìm đề tài nghiên cứu khoa học, nộp hồ sơ đăng ký và theo dõi xét duyệt, lịch bảo vệ, kết quả.";
+}
+
+<section class="hero-banner home-hero" aria-labelledby="home-title">
+    <p class="hero-eyebrow">Hệ thống quản lý đề tài nghiên cứu khoa học</p>
+    <h1 class="hero-title" id="home-title">Tìm đề tài nghiên cứu khoa học đang nhận hồ sơ</h1>
+    <p class="hero-subtitle">Xem điều kiện và hạn đăng ký, nộp đề cương sau khi đăng nhập, rồi theo dõi xét duyệt, lịch bảo vệ và kết quả trên một hệ thống.</p>
+    <form class="hero-search" asp-controller="DeTai" asp-action="Index" method="get" role="search">
+        <label class="visually-hidden" for="home-search">Tên đề tài hoặc bộ môn</label>
+        <input id="home-search" class="form-control" type="search" name="searchTerm" placeholder="Tìm theo tên đề tài hoặc bộ môn" />
+        <button class="btn btn-primary-custom" type="submit">Khám phá đề tài</button>
+        <a class="btn btn-outline-custom" href="#registration-guide">Hướng dẫn đăng ký</a>
+    </form>
+</section>
+
+<section class="research-guide mt-5" id="registration-guide" aria-labelledby="registration-guide-title">
+    <div class="section-heading">
+        <div><span class="section-kicker">LỘ TRÌNH RÕ RÀNG</span><h2 id="registration-guide-title">Từ tìm đề tài đến theo dõi kết quả</h2><p>Thực hiện theo các bước và xem thông tin hồ sơ trong tài khoản của bạn.</p></div>
+        @if (Context.Session.IsSinhVien())
+        {
+            <a asp-controller="HoSoSinhVien" asp-action="Index" class="btn btn-outline-primary">Hồ sơ của tôi <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+        }
+        else if (!Context.Session.IsLoggedIn())
+        {
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/HoSoSinhVien" class="btn btn-outline-primary">Đăng nhập để theo dõi <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+        }
+    </div>
+    <ol class="research-steps home-steps">
+        <li><span>01</span><div><strong>Đăng nhập</strong><small>Sử dụng tài khoản sinh viên để nộp và theo dõi hồ sơ.</small></div></li>
+        <li><span>02</span><div><strong>Hoàn thiện hồ sơ</strong><small>Kiểm tra thông tin cá nhân trước khi đăng ký.</small></div></li>
+        <li><span>03</span><div><strong>Chọn đề tài</strong><small>Đọc lĩnh vực, điều kiện và thời hạn đăng ký.</small></div></li>
+        <li><span>04</span><div><strong>Nộp hồ sơ</strong><small>Hồ sơ mới được ghi nhận ở trạng thái Chờ duyệt.</small></div></li>
+        <li><span>05</span><div><strong>Theo dõi xét duyệt</strong><small>Xem trạng thái và nhận xét được cập nhật.</small></div></li>
+        <li><span>06</span><div><strong>Xem lịch bảo vệ</strong><small>Lịch được lập cho hồ sơ đạt xét duyệt.</small></div></li>
+        <li><span>07</span><div><strong>Xem kết quả</strong><small>Kết quả được ghi nhận sau khi hồ sơ đã bảo vệ đề cương.</small></div></li>
+    </ol>
+</section>
+
+<section class="my-applications-panel mt-5" aria-labelledby="home-discovery-title">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 p-4 rounded-4 border bg-white">
+        <div><span class="section-kicker">BẮT ĐẦU TỪ ĐÂY</span><h2 class="h5 mt-2 mb-1" id="home-discovery-title">Tìm đề tài theo lĩnh vực và điều kiện phù hợp</h2><p class="text-muted mb-0">Xem danh sách đề tài, bộ môn, yêu cầu và thời hạn đăng ký trước khi nộp hồ sơ.</p></div>
+        <a asp-controller="DeTai" asp-action="Index" class="btn btn-primary-custom flex-shrink-0">Xem danh sách đề tài <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+    </div>
+</section>
+
+<section class="research-faq mt-5" aria-labelledby="home-faq-title">
+    <div class="section-heading"><div><span class="section-kicker">CÂU HỎI THƯỜNG GẶP</span><h2 id="home-faq-title">Thông tin trước khi đăng ký</h2></div></div>
+    <div class="faq-list">
+        <details><summary>Khi nào có thể nộp hồ sơ?</summary><p>Khi đề tài đang mở đăng ký và ngày hiện tại nằm trong thời hạn nhận hồ sơ. Hệ thống kiểm tra lại điều kiện khi gửi hồ sơ.</p></details>
+        <details><summary>Tôi có thể nộp hồ sơ nếu chưa đăng nhập không?</summary><p>Cần đăng nhập bằng tài khoản sinh viên để gửi hồ sơ và xem dữ liệu hồ sơ của chính mình.</p></details>
+        <details><summary>Có thể đăng ký cùng một đề tài nhiều lần không?</summary><p>Không thể gửi hồ sơ khác cho cùng đề tài khi bạn đã có hồ sơ đang được xử lý. Hệ thống kiểm tra điều kiện này khi nộp.</p></details>
+        <details><summary>Làm thế nào để theo dõi trạng thái hồ sơ?</summary><p>Đăng nhập bằng tài khoản sinh viên, mở mục Hồ sơ của tôi và chọn hồ sơ cần xem để theo dõi trạng thái cùng thông tin được phép hiển thị.</p></details>
+        <details><summary>Khi nào được hủy hồ sơ?</summary><p>Hồ sơ chỉ có thể hủy khi đang Chờ duyệt hoặc Đạt xét duyệt, chưa có lịch bảo vệ và chưa có kết quả giao đề tài. Hệ thống sẽ xác nhận lại điều kiện khi thực hiện.</p></details>
+        <details><summary>Khi nào được lập lịch bảo vệ?</summary><p>Lịch bảo vệ đề cương được lập cho hồ sơ đã đạt xét duyệt.</p></details>
+        <details><summary>Khi nào xem được kết quả giao đề tài?</summary><p>Kết quả cuối cùng được ghi nhận sau khi hồ sơ đã bảo vệ đề cương và kết quả được cập nhật.</p></details>
+    </div>
+</section>

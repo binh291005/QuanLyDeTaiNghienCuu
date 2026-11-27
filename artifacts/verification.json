@@ -1,0 +1,342 @@
+[
+  {
+    "Case": "Migration history exists",
+    "Passed": true
+  },
+  {
+    "Case": "7 business tables",
+    "Passed": true
+  },
+  {
+    "Case": "Seed BoMon = 5",
+    "Passed": true
+  },
+  {
+    "Case": "Seed DeTai = 18",
+    "Passed": true
+  },
+  {
+    "Case": "Seed SinhVien = 30",
+    "Passed": true
+  },
+  {
+    "Case": "Seed HoSoDangKyDeTai = 48",
+    "Passed": true
+  },
+  {
+    "Case": "Seed LichBaoVeDeCuong = 18",
+    "Passed": true
+  },
+  {
+    "Case": "Seed KetQuaGiaoDeTai = 8",
+    "Passed": true
+  },
+  {
+    "Case": "3 lecturer accounts",
+    "Passed": true
+  },
+  {
+    "Case": "Anonymous redirected to login",
+    "Passed": true
+  },
+  {
+    "Case": "Invalid login admin",
+    "Passed": true
+  },
+  {
+    "Case": "Invalid login not_exists",
+    "Passed": true
+  },
+  {
+    "Case": "Invalid login sv30",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /TaiKhoan",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /BoMon",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /SinhVien",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /HoSoDangKyDeTai",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /LichBaoVeDeCuong",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /KetQuaGiaoDeTai",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /ThongKe/Dashboard",
+    "Passed": true
+  },
+  {
+    "Case": "Student forbidden /DeTai/Create",
+    "Passed": true
+  },
+  {
+    "Case": "Lecturer cannot manage accounts",
+    "Passed": true
+  },
+  {
+    "Case": "Lecturer can manage dossiers",
+    "Passed": true
+  },
+  {
+    "Case": "Pagination/search boundary /?pageSize=0",
+    "Passed": true
+  },
+  {
+    "Case": "Pagination/search boundary /?pageSize=-3",
+    "Passed": true
+  },
+  {
+    "Case": "Pagination/search boundary /?page=999",
+    "Passed": true
+  },
+  {
+    "Case": "Pagination/search boundary /?page=-1",
+    "Passed": true
+  },
+  {
+    "Case": "Pagination/search boundary /DeTai?searchTerm=zzzzzz",
+    "Passed": true
+  },
+  {
+    "Case": "Paging preserves filters",
+    "Passed": true
+  },
+  {
+    "Case": "Student does not see edit/delete actions",
+    "Passed": true
+  },
+  {
+    "Case": "Duplicate department blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Department with topics retained",
+    "Passed": true
+  },
+  {
+    "Case": "Invalid registration date blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Unknown department blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Topic created through HTTP",
+    "Passed": true
+  },
+  {
+    "Case": "Topic edited through HTTP",
+    "Passed": true
+  },
+  {
+    "Case": "Profile name synchronized with account",
+    "Passed": true
+  },
+  {
+    "Case": "Stale profile version blocked",
+    "Passed": true
+  },
+  {
+    "Case": "New submission starts pending",
+    "Passed": true
+  },
+  {
+    "Case": "Duplicate active submission blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Own dossier URL cannot expose other student",
+    "Passed": true
+  },
+  {
+    "Case": "Submission unavailable topic 3 blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Submission unavailable topic 4 blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Submission unavailable topic 5 blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Submission unavailable topic 6 blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Illegal state transition blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Lecturer approves with processing metadata",
+    "Passed": true
+  },
+  {
+    "Case": "Rejected dossier cannot be scheduled",
+    "Passed": true
+  },
+  {
+    "Case": "Schedule end before start blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Schedule in past blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Schedule created and dossier synchronized",
+    "Passed": true
+  },
+  {
+    "Case": "Scheduled dossier cannot be cancelled by student",
+    "Passed": true
+  },
+  {
+    "Case": "Giảng viên phản biện đã có lịch trùng",
+    "Passed": true
+  },
+  {
+    "Case": "Phòng bảo vệ đã có lịch trùng",
+    "Passed": true
+  },
+  {
+    "Case": "Future defense cannot be completed early",
+    "Passed": true
+  },
+  {
+    "Case": "Cancel schedule returns dossier to approved",
+    "Passed": true
+  },
+  {
+    "Case": "Cancelled schedule does not block rescheduling",
+    "Passed": true
+  },
+  {
+    "Case": "Complete elapsed defense updates dossier",
+    "Passed": true
+  },
+  {
+    "Case": "Final result before defense blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Score outside 0-100 blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Result recorded and dossier synchronized",
+    "Passed": true
+  },
+  {
+    "Case": "Inactive student cannot submit",
+    "Passed": true
+  },
+  {
+    "Case": "Student can cancel own pending dossier",
+    "Passed": true
+  },
+  {
+    "Case": "Cancelled dossier retains history",
+    "Passed": true
+  },
+  {
+    "Case": "Same student overlapping defense blocked",
+    "Passed": true
+  },
+  {
+    "Case": "First allocation reaches one-group limit",
+    "Passed": true
+  },
+  {
+    "Case": "Allocation beyond capacity blocked",
+    "Passed": true
+  },
+  {
+    "Case": "Other dossier remains after capacity reached",
+    "Passed": true
+  },
+  {
+    "Case": "Full topic can be closed without deleting dossiers",
+    "Passed": true
+  },
+  {
+    "Case": "Admin creates student",
+    "Passed": true
+  },
+  {
+    "Case": "Admin edits student",
+    "Passed": true
+  },
+  {
+    "Case": "Admin deletes student without dossier",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report bomon",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report hosotheodetai",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report hosotheotrangthai",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report datxetduyet",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report topdetai",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report giaotheobomon",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report hosotheothang",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report lichtheothang",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report tylexetduyet",
+    "Passed": true
+  },
+  {
+    "Case": "LINQ report tylegiao",
+    "Passed": true
+  },
+  {
+    "Case": "Dashboard reflects dossier changes",
+    "Passed": true
+  },
+  {
+    "Case": "Topic history retained on delete",
+    "Passed": true
+  },
+  {
+    "Case": "Logout clears access",
+    "Passed": true
+  }
+]

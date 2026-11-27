@@ -1,0 +1,56 @@
+@model Nhom4_QLDeTaiNCKH.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var cacChiSo = new List<(string Nhan, int GiaTri, string Icon)>
+    {
+        ("Tổng số bộ môn", Model.TongBoMon, "fa-building-columns"),
+        ("Tổng số đề tài", Model.TongDeTai, "fa-book"),
+        ("Đề tài đang mở đăng ký", Model.DeTaiDangMo, "fa-door-open"),
+        ("Tổng số sinh viên", Model.TongSinhVien, "fa-user-graduate"),
+        ("Tổng số hồ sơ", Model.TongHoSo, "fa-folder-open"),
+        ("Hồ sơ chờ duyệt", Model.HoSoChoDuyet, "fa-hourglass-half"),
+        ("Hồ sơ đạt xét duyệt", Model.HoSoDatXetDuyet, "fa-circle-check"),
+        ("Lịch bảo vệ sắp tới", Model.LichSapToi, "fa-calendar-days"),
+        ("Hồ sơ được giao đề tài", Model.HoSoDuocGiao, "fa-award")
+    };
+}
+
+<div class="dashboard-heading d-flex flex-wrap gap-3 justify-content-between align-items-center">
+    <div><p class="hero-eyebrow">Tổng quan học vụ</p><h1 class="mb-0">Công việc cần xử lý</h1><p class="mb-0">Số liệu lấy từ dữ liệu hiện có: đề tài, hồ sơ chờ duyệt, lịch bảo vệ và kết quả giao đề tài.</p></div>
+    <a asp-action="Index" class="btn btn-outline-primary">Xem thống kê chi tiết</a>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-7"><div class="card h-100 border-0"><div class="card-body p-4">
+        <h2 class="h6 fw-bold mb-1">Nhịp độ nghiên cứu</h2><p class="small text-muted mb-4">Tỷ trọng trên tổng số @Model.TongHoSo hồ sơ trong hệ thống</p>
+        @foreach (var phase in new[] { ("Chờ xét duyệt", Model.HoSoChoDuyet, "#d6a85f"), ("Đạt xét duyệt", Model.HoSoDatXetDuyet, "#729ba3"), ("Được giao đề tài", Model.HoSoDuocGiao, "#548769") })
+        {
+            var percent = Model.TongHoSo == 0 ? 0 : (int)Math.Round(phase.Item2 * 100d / Model.TongHoSo);
+            <div class="mb-4"><div class="d-flex justify-content-between small mb-2"><span>@phase.Item1</span><strong>@phase.Item2 <span class="text-muted fw-normal">· @percent%</span></strong></div><div class="progress research-progress" role="progressbar" aria-label="@phase.Item1" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: @percent%; background-color: @phase.Item3"></div></div></div>
+        }
+        <p class="small text-muted mb-0">Các hồ sơ còn lại đang ở những giai đoạn khác của quy trình.</p>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card h-100 border-0"><div class="card-body p-4">
+        <h2 class="h6 fw-bold mb-4">Tiếp tục công việc</h2>
+        <a class="workflow-link" asp-controller="HoSoDangKyDeTai" asp-action="Index"><span class="metric-icon"><i class="fa-regular fa-folder-open"></i></span><span><strong>Xét duyệt hồ sơ</strong><small>Tiếp nhận ý tưởng và phản hồi sinh viên</small></span><span>↗</span></a>
+        <a class="workflow-link" asp-controller="LichBaoVeDeCuong" asp-action="Index"><span class="metric-icon"><i class="fa-regular fa-calendar"></i></span><span><strong>Sắp xếp lịch bảo vệ</strong><small>@Model.LichSapToi lịch sắp diễn ra</small></span><span>↗</span></a>
+        <a class="workflow-link" asp-controller="KetQuaGiaoDeTai" asp-action="Index"><span class="metric-icon"><i class="fa-solid fa-award"></i></span><span><strong>Ghi nhận kết quả</strong><small>Theo dõi thành quả nghiên cứu</small></span><span>↗</span></a>
+    </div></div></div>
+</div>
+
+<div class="row g-3">
+    @foreach (var c in cacChiSo)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card metric-card shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center">
+                    <span class="metric-icon me-3"><i class="fa-solid @c.Icon" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="text-muted small">@c.Nhan</div>
+                        <div class="fs-3 fw-bold" data-counter="@c.GiaTri">@c.GiaTri</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

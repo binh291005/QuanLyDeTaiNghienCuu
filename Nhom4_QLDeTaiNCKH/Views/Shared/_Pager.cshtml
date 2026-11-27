@@ -1,0 +1,39 @@
+@model Nhom4_QLDeTaiNCKH.Models.ViewModels.PagerModel
+@{
+    // Giữ nguyên các tham số tìm kiếm/lọc hiện tại, chỉ đổi "page"
+    string LinkFor(int p)
+    {
+        var dict = Context.Request.Query
+            .Where(q => !string.Equals(q.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(q => q.Key, q => q.Value.ToString());
+        dict["page"] = p.ToString();
+        return Url.Action(null, dict) ?? "#";
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Phân trang" class="mt-4">
+        <ul class="pagination pagination-custom justify-content-center mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                @if (Model.Page <= 1) { <span class="page-link" aria-disabled="true" aria-label="Trang trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></span> }
+                else { <a class="page-link" href="@LinkFor(Model.Page - 1)" aria-label="Trang trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a> }
+            </li>
+            @{ var previousPage = 0; }
+            @foreach (var i in new[] { 1, Model.Page - 1, Model.Page, Model.Page + 1, Model.TotalPages }.Where(p => p >= 1 && p <= Model.TotalPages).Distinct().OrderBy(p => p))
+            {
+                if (previousPage > 0 && i - previousPage > 1)
+                {
+                    <li class="page-item"><span class="page-link page-ellipsis" aria-hidden="true">…</span></li>
+                }
+                previousPage = i;
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@LinkFor(i)" aria-label="Trang @i" aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                @if (Model.Page >= Model.TotalPages) { <span class="page-link" aria-disabled="true" aria-label="Trang sau"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span> }
+                else { <a class="page-link" href="@LinkFor(Model.Page + 1)" aria-label="Trang sau"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a> }
+            </li>
+        </ul>
+    </nav>
+}

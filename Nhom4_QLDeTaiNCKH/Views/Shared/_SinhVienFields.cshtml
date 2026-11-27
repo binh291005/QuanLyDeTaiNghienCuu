@@ -1,0 +1,15 @@
+@model Nhom4_QLDeTaiNCKH.Models.ViewModels.SinhVienFormViewModel
+<div asp-validation-summary="All" class="text-danger"></div>
+<input asp-for="Version" type="hidden" />
+<div class="row g-3">
+    <div class="col-md-6"><label asp-for="HoTen" class="form-label"></label><input asp-for="HoTen" class="form-control" /><span asp-validation-for="HoTen" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="NgaySinh" class="form-label"></label><input asp-for="NgaySinh" type="date" class="form-control" /><span asp-validation-for="NgaySinh" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="GioiTinh" class="form-label"></label><select asp-for="GioiTinh" class="form-select"><option value="">Chưa chọn</option><option>Nam</option><option>Nữ</option><option>Khác</option></select><span asp-validation-for="GioiTinh" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="SoDienThoai" class="form-label"></label><input asp-for="SoDienThoai" class="form-control" /><span asp-validation-for="SoDienThoai" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Nganh" class="form-label"></label><input asp-for="Nganh" class="form-control" /><span asp-validation-for="Nganh" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="DiaChi" class="form-label"></label><input asp-for="DiaChi" class="form-control" /><span asp-validation-for="DiaChi" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="DiemTrungBinh" class="form-label"></label><input asp-for="DiemTrungBinh" type="number" step="0.01" min="0" max="4" class="form-control" /><span asp-validation-for="DiemTrungBinh" class="text-danger"></span></div>
+    <div class="col-12"><label asp-for="LinhVucQuanTam" class="form-label"></label><input asp-for="LinhVucQuanTam" class="form-control" /><span asp-validation-for="LinhVucQuanTam" class="text-danger"></span></div>
+    <div class="col-12"><label asp-for="KinhNghiemNghienCuu" class="form-label"></label><textarea asp-for="KinhNghiemNghienCuu" rows="4" class="form-control"></textarea><span asp-validation-for="KinhNghiemNghienCuu" class="text-danger"></span></div>
+</div>

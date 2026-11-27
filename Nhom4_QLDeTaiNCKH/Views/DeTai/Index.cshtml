@@ -1,0 +1,399 @@
+@model Nhom4_QLDeTaiNCKH.Models.ViewModels.DeTaiIndexViewModel
+
+@{
+    ViewData["Title"] = "Khám phá đề tài nghiên cứu";
+    ViewData["MetaDescription"] = "Tìm kiếm đề tài nghiên cứu khoa học, xem điều kiện và thời hạn đăng ký, nộp hồ sơ và theo dõi quá trình xét duyệt.";
+}
+
+<section class="hero-banner" aria-labelledby="topic-page-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="hero-eyebrow">Hệ thống quản lý đề tài nghiên cứu khoa học</p>
+            <h1 class="hero-title" id="topic-page-title">Tìm đề tài đang nhận hồ sơ</h1>
+            <p class="hero-subtitle">Xem bộ môn, lĩnh vực, điểm tối thiểu và hạn đăng ký. Sau khi đăng nhập, nộp đề cương và theo dõi xét duyệt trên cùng hệ thống.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary-custom" href="#filterForm">Khám phá đề tài</a>
+                <a class="btn btn-outline-custom" href="#registration-guide">Hướng dẫn đăng ký</a>
+            </div>
+        </div>
+        @if (Context.Session.IsAdmin() || Context.Session.IsGiangVien())
+        {
+            <a asp-action="Create" class="btn btn-outline-custom">Thêm đề tài</a>
+        }
+    </div>
+</section>
+
+<!-- Search & Filter Toolbar Card -->
+<div class="discovery-strip"><span><i class="fa-solid fa-compass"></i> Khám phá đề tài</span><span><strong data-counter="@Model.TotalItems">@Model.TotalItems</strong> kết quả phù hợp</span><a href="#research-results">Xem danh sách ↗</a></div>
+<div class="filter-card">
+    <div class="filter-heading">
+        <span><i class="fa-solid fa-sliders"></i> Tìm hướng nghiên cứu của bạn</span>
+        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#advancedFilters" aria-expanded="@(Model.HasAdvancedFilters ? "true" : "false")" aria-controls="advancedFilters">
+            <i class="fa-solid fa-sliders me-1" aria-hidden="true"></i>Bộ lọc nâng cao
+        </button>
+    </div>
+    <form asp-action="Index" method="get" id="filterForm">
+        <div class="row g-3 align-items-end">
+            <!-- Search Keyword Input -->
+            <div class="col-lg-7 col-md-8">
+                <label asp-for="SearchTerm" class="form-label-custom">
+                    <i class="fa-solid fa-magnifying-glass me-1 text-primary"></i>Từ khóa tìm kiếm
+                </label>
+                <div class="input-group">
+                    <input type="text" asp-for="SearchTerm" class="form-control form-control-custom"
+                           placeholder="Nhập tên đề tài hoặc bộ môn..." />
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom flex-grow-1"><i class="fa-solid fa-magnifying-glass me-1"></i>Tìm đề tài</button>
+                <a asp-action="Index" class="btn btn-outline-secondary d-flex align-items-center justify-content-center" title="Xóa tất cả bộ lọc" aria-label="Xóa tất cả bộ lọc"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></a>
+            </div>
+        </div>
+
+        <div class="collapse @(Model.HasAdvancedFilters ? "show" : "")" id="advancedFilters">
+        <div class="row g-3 pt-3">
+
+            <!-- Department Filter -->
+            <div class="col-md-3">
+                <label asp-for="MaBoMon" class="form-label-custom"><i class="fa-solid fa-building-columns me-1 text-primary" aria-hidden="true"></i>Bộ môn</label>
+                <select asp-for="MaBoMon" asp-items="Model.BoMonList" class="form-select form-select-custom">
+                    <option value="">-- Tất cả bộ môn --</option>
+                </select>
+            </div>
+
+            <!-- Research Field Filter -->
+            <div class="col-md-3">
+                <label asp-for="LinhVuc" class="form-label-custom"><i class="fa-solid fa-microscope me-1 text-primary" aria-hidden="true"></i>Lĩnh vực nghiên cứu</label>
+                <select asp-for="LinhVuc" asp-items="Model.LinhVucList" class="form-select form-select-custom">
+                    <option value="">-- Tất cả lĩnh vực --</option>
+                </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-2">
+                <label asp-for="TrangThai" class="form-label-custom"><i class="fa-solid fa-toggle-on me-1 text-primary" aria-hidden="true"></i>Trạng thái</label>
+                <select asp-for="TrangThai" asp-items="Model.TrangThaiList" class="form-select form-select-custom">
+                    <option value="">-- Tất cả --</option>
+                </select>
+            </div>
+
+            <!-- Registration Deadline Filter -->
+            <div class="col-md-3">
+                <label asp-for="ConHan" class="form-label-custom"><i class="fa-solid fa-calendar-check me-1 text-primary" aria-hidden="true"></i>Hạn đăng ký</label>
+                <select asp-for="ConHan" asp-items="Model.ConHanList" class="form-select form-select-custom">
+                </select>
+            </div>
+
+            <!-- Min Grade Threshold Filter -->
+            <div class="col-md-3">
+                <label asp-for="MinDtb" class="form-label-custom"><i class="fa-solid fa-chart-line me-1 text-primary" aria-hidden="true"></i>Mức ĐTB đề tài yêu cầu (≤)</label>
+                <select asp-for="MinDtb" class="form-select form-select-custom">
+                    <option value="">-- Tất cả mức điểm --</option>
+                    <option value="2.0">Yêu cầu ĐTB <= 2.0</option>
+                    <option value="2.5">Yêu cầu ĐTB <= 2.5</option>
+                    <option value="3.0">Yêu cầu ĐTB <= 3.0</option>
+                    <option value="3.5">Yêu cầu ĐTB <= 3.5</option>
+                </select>
+            </div>
+
+            <!-- Sort By Select -->
+            <div class="col-md-4">
+                <label asp-for="SortBy" class="form-label-custom"><i class="fa-solid fa-arrow-down-wide-short me-1 text-primary" aria-hidden="true"></i>Sắp xếp theo</label>
+                <select asp-for="SortBy" asp-items="Model.SortByList" class="form-select form-select-custom">
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary-custom w-100">
+                    <i class="fa-solid fa-filter me-1"></i>Lọc
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary form-control-custom d-flex align-items-center justify-content-center" title="Đặt lại bộ lọc">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </a>
+            </div>
+        </div>
+        </div>
+    </form>
+</div>
+
+<!-- Header Stats & Result Summary -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1">
+            <i class="fa-solid fa-list-check me-2 text-primary"></i>Danh Sách Đề Tài
+        </h4>
+        <span class="text-muted fs-6" aria-live="polite" aria-atomic="true">
+            Hiển thị <strong>@Model.Items.Count</strong> / <strong>@Model.TotalItems</strong> đề tài thỏa mãn điều kiện lọc.
+        </span>
+    </div>
+
+    <!-- Active Filters Badge Summary -->
+    <div class="mt-2 mt-md-0 d-flex flex-wrap gap-2">
+        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+        {
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <i class="fa-solid fa-magnifying-glass me-1"></i>"@Model.SearchTerm"
+            </span>
+        }
+        @if (Model.MaBoMon.HasValue)
+        {
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                <i class="fa-solid fa-building-columns me-1"></i>@(Model.BoMonList?.FirstOrDefault(x => x.Value == Model.MaBoMon.Value.ToString())?.Text ?? "Bộ môn")
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.LinhVuc))
+        {
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                <i class="fa-solid fa-tag me-1"></i>@Model.LinhVuc
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.TrangThai))
+        {
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                <i class="fa-solid fa-flag me-1"></i>@Model.TrangThai
+            </span>
+        }
+        @if (Model.MinDtb.HasValue)
+        {
+            <span class="badge bg-light text-secondary border"><i class="fa-solid fa-star me-1"></i>ĐTB tối thiểu: @Model.MinDtb.Value.ToString("0.0")</span>
+        }
+        @if (!string.IsNullOrEmpty(Model.ConHan) && Model.ConHan != "all")
+        {
+            <span class="badge bg-light text-secondary border"><i class="fa-regular fa-calendar me-1"></i>@(Model.ConHanList?.FirstOrDefault(x => x.Value == Model.ConHan)?.Text ?? "Thời hạn đăng ký")</span>
+        }
+    </div>
+</div>
+
+<!-- Topics Grid Cards -->
+@if (Model.Items != null && Model.Items.Count > 0)
+{
+    <div class="row g-4 mb-4" id="research-results">
+        @foreach (var item in Model.Items)
+        {
+            var deTai = item.DeTai;
+            string statusClass = deTai.TrangThai switch
+            {
+                "Đang mở đăng ký" => "badge-status-dang-mo",
+                "Chưa mở" => "badge-status-chua-mo",
+                "Tạm dừng" => "badge-status-tam-dung",
+                "Đã đóng" => "badge-status-da-dong",
+                _ => "badge-status-chua-mo"
+            };
+
+            <div class="col-lg-4 col-md-6">
+                <div class="topic-card">
+                    <div class="topic-visual theme-@(deTai.MaBoMon % 4)"><span class="topic-serial">RESEARCH / @deTai.MaDeTai.ToString("D3")</span><i class="fa-solid @(deTai.MaBoMon % 4 == 0 ? "fa-brain" : deTai.MaBoMon % 4 == 1 ? "fa-code" : deTai.MaBoMon % 4 == 2 ? "fa-chart-line" : "fa-satellite-dish")" aria-hidden="true"></i><span class="topic-visual-label">@(deTai.BoMon?.TenBoMon)</span></div>
+                    <!-- Top Status & Department Badges -->
+                    <div class="topic-card-header">
+                        <span class="badge badge-custom @statusClass">
+                            <i class="fa-solid fa-circle text-xs"></i> @deTai.TrangThai
+                        </span>
+
+                        <span class="badge badge-custom badge-department" title="Bộ môn">
+                            <i class="fa-solid fa-building-columns me-1"></i> @(deTai.BoMon?.TenBoMon ?? "N/A")
+                        </span>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="topic-card-body">
+                        <a asp-action="Details" asp-route-id="@deTai.MaDeTai" class="topic-title">
+                            @deTai.TenDeTai
+                        </a>
+
+                        <div class="mb-3">
+                            <span class="badge badge-custom badge-field me-1 mb-1">
+                                <i class="fa-solid fa-tag me-1"></i> @deTai.LinhVucNghienCuu
+                            </span>
+                        </div>
+
+                        <!-- Date range notice for students -->
+                        <div class="info-box mb-3 py-2 px-3">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="text-muted"><i class="fa-regular fa-clock me-1"></i>Nhận hồ sơ:</span>
+                                <span class="fw-semibold">@deTai.NgayBatDauDangKy.ToString("dd/MM/yyyy") - @deTai.HanDangKy.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            @if (item.IsRegistrationOpenNow)
+                            {
+                                <div class="text-success small fw-bold d-flex align-items-center">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Đang trong thời gian nộp hồ sơ
+                                </div>
+                            }
+                            else if (deTai.IsExpired)
+                            {
+                                <div class="text-danger small fw-semibold d-flex align-items-center">
+                                    <i class="fa-solid fa-calendar-xmark me-1"></i> Đã hết hạn đăng ký
+                                </div>
+                            }
+                            else if (deTai.IsNotStarted)
+                            {
+                                <div class="text-warning small fw-semibold d-flex align-items-center">
+                                    <i class="fa-regular fa-hourglass-half me-1"></i> Chưa đến ngày mở đăng ký
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Requirements summary -->
+                        <div class="row g-2 text-muted small mt-auto">
+                            <div class="col-6">
+                                <i class="fa-solid fa-users me-1 text-primary"></i>Nhóm tối đa: <strong>@deTai.SoNhomToiDa</strong>
+                            </div>
+                            <div class="col-6">
+                                <i class="fa-solid fa-star me-1 text-warning"></i>ĐTB tối thiểu: <strong>@deTai.DiemTrungBinhToiThieu.ToString("0.0")</strong>
+                            </div>
+                            <div class="col-12">
+                                <i class="fa-solid fa-file-signature me-1 text-info"></i>Số hồ sơ: <strong>@item.TotalHoSoCount</strong> (Đã giao: <strong>@item.AssignedHoSoCount</strong>)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="topic-card-footer">
+                        <div class="d-flex align-items-center gap-1">
+                            <a asp-action="Details" asp-route-id="@deTai.MaDeTai" class="btn btn-sm btn-outline-custom" title="Xem chi tiết">
+                                <i class="fa-solid fa-eye me-1"></i>Chi tiết
+                            </a>
+                            @if (Context.Session.IsSinhVien() && item.IsRegistrationOpenNow && !item.IsFullGroups)
+                            {
+                                <a asp-controller="HoSoSinhVien" asp-action="Create" asp-route-maDeTai="@deTai.MaDeTai" class="btn btn-sm btn-primary-custom">
+                                    <i class="fa-solid fa-file-signature me-1" aria-hidden="true"></i>Đăng ký
+                                </a>
+                            }
+                            @if (Context.Session.IsAdmin() || Context.Session.IsGiangVien())
+                            {
+                            <a asp-action="Edit" asp-route-id="@deTai.MaDeTai" class="btn btn-sm btn-outline-primary" title="Sửa đề tài">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>Sửa
+                            </a>
+                            }
+                        </div>
+
+                        <!-- Dropdown quick change status -->
+                        @if (Context.Session.IsAdmin() || Context.Session.IsGiangVien())
+                        {
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thao tác với đề tài @deTai.TenDeTai">
+                                <i class="fa-solid fa-gear text-secondary"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li><h6 class="dropdown-header">Đổi nhanh trạng thái</h6></li>
+                                <li>
+                                    <form asp-action="QuickChangeStatus" method="post">
+                                        <input type="hidden" name="id" value="@deTai.MaDeTai" />
+                                        <input type="hidden" name="newStatus" value="Đang mở đăng ký" />
+                                        <button type="submit" class="dropdown-item text-success"><i class="fa-solid fa-play me-2"></i>Đang mở đăng ký</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-action="QuickChangeStatus" method="post">
+                                        <input type="hidden" name="id" value="@deTai.MaDeTai" />
+                                        <input type="hidden" name="newStatus" value="Tạm dừng" />
+                                        <button type="submit" class="dropdown-item text-warning"><i class="fa-solid fa-pause me-2"></i>Tạm dừng</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-action="QuickChangeStatus" method="post">
+                                        <input type="hidden" name="id" value="@deTai.MaDeTai" />
+                                        <input type="hidden" name="newStatus" value="Đã đóng" />
+                                        <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-lock me-2"></i>Đã đóng</button>
+                                    </form>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a asp-action="Delete" asp-route-id="@deTai.MaDeTai" class="dropdown-item text-danger fw-semibold">
+                                        <i class="fa-solid fa-trash me-2"></i>Xóa đề tài
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination Controls preserving search, filter, and sort state -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 border-top">
+        <div class="text-muted small mb-2 mb-md-0">
+            Trang <strong>@Model.PageIndex</strong> / <strong>@Model.TotalPages</strong> (Tổng <strong>@Model.TotalItems</strong> đề tài)
+        </div>
+
+        <partial name="_Pager" model="@(new PagerModel { Page = Model.PageIndex, TotalPages = Model.TotalPages })" />
+    </div>
+}
+else
+{
+    <!-- Empty State View -->
+    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+        <div class="card-body">
+            <div class="mb-3">
+                <i class="fa-solid fa-folder-open text-muted opacity-50" style="font-size: 4rem;"></i>
+            </div>
+            <h5 class="fw-bold text-secondary">Không tìm thấy đề tài nào phù hợp!</h5>
+            <p class="text-muted">Vui lòng thử thay đổi từ khóa tìm kiếm hoặc đặt lại các bộ lọc.</p>
+            <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="fa-solid fa-arrows-rotate me-1"></i>Đặt lại bộ lọc
+            </a>
+        </div>
+    </div>
+}
+
+<section class="research-guide mt-5" id="registration-guide" aria-labelledby="registration-guide-title">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">BẮT ĐẦU NGHIÊN CỨU</span>
+            <h2 id="registration-guide-title">Quy trình đăng ký đề tài</h2>
+            <p>Thực hiện từng bước và theo dõi hồ sơ ngay trong tài khoản sinh viên.</p>
+        </div>
+        @if (Context.Session.IsSinhVien())
+        {
+            <a asp-controller="HoSoSinhVien" asp-action="Index" class="btn btn-outline-primary">Hồ sơ của tôi <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+        }
+        else if (!Context.Session.IsLoggedIn())
+        {
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/HoSoSinhVien" class="btn btn-outline-primary">Đăng nhập để theo dõi <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+        }
+    </div>
+    <ol class="research-steps">
+        <li><span>01</span><div><strong>Đăng nhập</strong><small>Sử dụng tài khoản sinh viên đang hoạt động.</small></div></li>
+        <li><span>02</span><div><strong>Hoàn thiện hồ sơ</strong><small>Kiểm tra thông tin cá nhân trước khi đăng ký.</small></div></li>
+        <li><span>03</span><div><strong>Chọn đề tài</strong><small>Kiểm tra trạng thái, điều kiện và thời hạn.</small></div></li>
+        <li><span>04</span><div><strong>Nộp hồ sơ</strong><small>Hồ sơ mới được ghi nhận ở trạng thái Chờ duyệt.</small></div></li>
+        <li><span>05</span><div><strong>Theo dõi xét duyệt</strong><small>Xem trạng thái và nhận xét được cập nhật.</small></div></li>
+        <li><span>06</span><div><strong>Xem lịch bảo vệ</strong><small>Lịch được lập cho hồ sơ đạt xét duyệt.</small></div></li>
+        <li><span>07</span><div><strong>Xem kết quả</strong><small>Kết quả được ghi nhận sau khi hồ sơ đã bảo vệ đề cương.</small></div></li>
+    </ol>
+</section>
+
+<section class="my-applications-panel mt-5" aria-labelledby="my-applications-title">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 p-4 rounded-4 border bg-white">
+        <div>
+            <span class="section-kicker">THEO DÕI TIẾN TRÌNH</span>
+            <h2 class="h5 mt-2 mb-1" id="my-applications-title">Theo dõi hồ sơ đăng ký của bạn</h2>
+            <p class="text-muted mb-0">Xem trạng thái xử lý, lịch bảo vệ và kết quả được cập nhật cho hồ sơ của mình.</p>
+        </div>
+        @if (Context.Session.IsSinhVien())
+        {
+            <a asp-controller="HoSoSinhVien" asp-action="Index" class="btn btn-primary-custom flex-shrink-0">Mở hồ sơ của tôi <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+        }
+        else if (!Context.Session.IsLoggedIn())
+        {
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/HoSoSinhVien" class="btn btn-primary-custom flex-shrink-0">Đăng nhập để theo dõi <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+        }
+    </div>
+</section>
+
+<section class="research-faq mt-5" aria-labelledby="research-faq-title">
+    <div class="section-heading">
+        <div><span class="section-kicker">CÂU HỎI THƯỜNG GẶP</span><h2 id="research-faq-title">Thông tin cần biết</h2></div>
+    </div>
+    <div class="faq-list">
+        <details><summary>Khi nào tôi có thể nộp hồ sơ?</summary><p>Chỉ nộp được khi đề tài ở trạng thái “Đang mở đăng ký” và ngày hiện tại nằm trong thời gian đăng ký của đề tài.</p></details>
+        <details><summary>Tôi có thể nộp nhiều hồ sơ cho cùng một đề tài không?</summary><p>Không thể tạo hồ sơ mới cho cùng đề tài khi đang có hồ sơ ở một trong các trạng thái xử lý.</p></details>
+        <details><summary>Tôi theo dõi trạng thái hồ sơ ở đâu?</summary><p>Sau khi đăng nhập, mở mục “Hồ sơ đăng ký của tôi” để xem trạng thái và các thông tin được cập nhật.</p></details>
+        <details><summary>Khi nào tôi được hủy hồ sơ?</summary><p>Chỉ hủy được hồ sơ Chờ duyệt hoặc Đạt xét duyệt khi hồ sơ chưa có lịch bảo vệ và chưa có kết quả.</p></details>
+        <details><summary>Lịch bảo vệ và kết quả được cập nhật khi nào?</summary><p>Lịch được lập cho hồ sơ đã đạt xét duyệt. Kết quả cuối cùng được ghi nhận sau khi hồ sơ đã bảo vệ đề cương.</p></details>
+    </div>
+</section>

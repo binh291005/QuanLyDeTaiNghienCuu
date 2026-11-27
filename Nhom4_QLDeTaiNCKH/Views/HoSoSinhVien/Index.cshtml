@@ -1,0 +1,92 @@
+@*
+Nguồn mã: Mã nền nhóm và/hoặc bản tham khảo Module 3 có hỗ trợ AI.
+Chức năng trong file: Giao diện Razor HoSoSinhVien/Index.cshtml.
+Thông tin người trực tiếp thực hiện: Chưa xác nhận; không gán tác giả cá nhân.
+Giữ nguyên thông tin tác giả mã nền khi hợp nhất với repository nhóm.
+Đối chiếu: DOI_CHIEU_DONG_GOP_HAI.md tại thư mục solution.
+*@
+@model Nhom4_QLDeTaiNCKH.Models.ViewModels.HoSoIndexViewModel
+@using Nhom4_QLDeTaiNCKH.Services
+@{ViewData["Title"]="Hồ sơ đăng ký của tôi";}
+
+<header class="page-heading mb-4" id="lich-bao-ve">
+    <span class="section-kicker">KHÔNG GIAN SINH VIÊN</span>
+    <h1 class="h2 mt-2 mb-1">Hồ sơ đăng ký của tôi</h1>
+    <p class="text-muted mb-0">Theo dõi trạng thái các hồ sơ bạn đã gửi.</p>
+</header>
+
+<section class="filter-card mb-4" aria-label="Lọc hồ sơ đăng ký">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-8 col-md-5">
+            <label for="status" class="form-label-custom">Trạng thái hồ sơ</label>
+            <select id="status" name="status" class="form-select form-select-custom">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Module3Rules.AllStatuses)
+                {
+                    <option value="@status" selected="@(status == Model.Status)">@status</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-4 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-custom">Lọc hồ sơ</button>
+            <a asp-action="Index" class="btn btn-outline-custom" aria-label="Xóa bộ lọc">Xóa lọc</a>
+        </div>
+        <div class="col-md text-md-end text-muted small" aria-live="polite">@Model.Items.Count hồ sơ trên trang này</div>
+    </form>
+</section>
+
+@if (!Model.Items.Any())
+{
+    <section class="empty-state card border-0 text-center py-5" aria-labelledby="empty-applications-title">
+        <div class="card-body">
+            <span class="metric-icon mx-auto mb-3"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span>
+            <h2 class="h5" id="empty-applications-title">Chưa có hồ sơ phù hợp</h2>
+            <p class="text-muted">Bạn có thể xem danh sách đề tài và kiểm tra điều kiện đăng ký.</p>
+            <a asp-controller="DeTai" asp-action="Index" class="btn btn-primary-custom">Khám phá đề tài</a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="card border-0 overflow-hidden" aria-label="Danh sách hồ sơ">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Mã hồ sơ</th><th scope="col">Đề tài / Bộ môn</th><th scope="col">Ngày nộp</th><th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">Thao tác</span></th></tr></thead>
+                <tbody>
+                    @foreach (var h in Model.Items)
+                    {
+                        var statusClass = h.TrangThai switch
+                        {
+                            Module3Rules.Pending => "badge-status-cho-duyet",
+                            Module3Rules.Accepted or Module3Rules.Assigned => "badge-status-dat-xet-duyet",
+                            Module3Rules.Rejected or Module3Rules.NotAssigned => "badge-status-khong-dat",
+                            Module3Rules.Cancelled => "badge-status-da-huy",
+                            _ => "badge-status-tam-dung"
+                        };
+                        <tr>
+                            <td class="fw-semibold">#@h.MaHoSo</td>
+                            <td><span class="d-block fw-semibold">@h.DeTai?.TenDeTai</span><small class="text-muted">@h.DeTai?.BoMon?.TenBoMon</small></td>
+                            <td><time datetime="@h.NgayNop.ToString("yyyy-MM-ddTHH:mm:ss")">@h.NgayNop.ToString("dd/MM/yyyy HH:mm")</time></td>
+                            <td><span class="badge badge-custom @statusClass">@h.TrangThai</span></td>
+                            <td class="text-end"><a asp-action="Details" asp-route-id="@h.MaHoSo" class="btn btn-sm btn-outline-custom">Theo dõi <span class="visually-hidden">hồ sơ #@h.MaHoSo</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4" aria-label="Phân trang hồ sơ">
+    <span class="text-muted small">Trang @Model.Page / @Model.TotalPages</span>
+    <div class="d-flex gap-2">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-sm btn-outline-custom" asp-route-page="@(Model.Page - 1)" asp-route-status="@Model.Status">Trước</a>
+        }
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn btn-sm btn-outline-custom" asp-route-page="@(Model.Page + 1)" asp-route-status="@Model.Status">Sau</a>
+        }
+    </div>
+</nav>

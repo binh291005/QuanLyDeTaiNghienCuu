@@ -1,0 +1,114 @@
+@*
+Nguồn mã: Mã nền nhóm và/hoặc bản tham khảo Module 3 có hỗ trợ AI.
+Chức năng trong file: Giao diện Razor HoSoSinhVien/Details.cshtml.
+Thông tin người trực tiếp thực hiện: Chưa xác nhận; không gán tác giả cá nhân.
+Giữ nguyên thông tin tác giả mã nền khi hợp nhất với repository nhóm.
+Đối chiếu: DOI_CHIEU_DONG_GOP_HAI.md tại thư mục solution.
+*@
+@model HoSoDangKyDeTai
+@using Nhom4_QLDeTaiNCKH.Services
+@{
+    ViewData["Title"] = $"Theo dõi hồ sơ #{Model.MaHoSo}";
+    var statusClass = Model.TrangThai switch
+    {
+        Module3Rules.Pending => "badge-status-cho-duyet",
+        Module3Rules.Accepted or Module3Rules.Assigned => "badge-status-dat-xet-duyet",
+        Module3Rules.Rejected or Module3Rules.NotAssigned => "badge-status-khong-dat",
+        Module3Rules.Cancelled => "badge-status-da-huy",
+        _ => "badge-status-tam-dung"
+    };
+}
+
+<header class="page-heading mb-4">
+    <a class="text-decoration-none" asp-action="Index"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Hồ sơ của tôi</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-3">
+        <div><span class="section-kicker">THEO DÕI TIẾN TRÌNH</span><h1 class="h2 mt-2 mb-1">Hồ sơ đăng ký #@Model.MaHoSo</h1><p class="text-muted mb-0">@Model.DeTai?.TenDeTai</p></div>
+        <span class="badge badge-custom @statusClass" aria-label="Trạng thái hồ sơ: @Model.TrangThai">@Model.TrangThai</span>
+    </div>
+</header>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="card border-0 h-100" aria-labelledby="application-details-title">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-4" id="application-details-title">Thông tin hồ sơ</h2>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Bộ môn</dt><dd class="col-sm-8">@Model.DeTai?.BoMon?.TenBoMon</dd>
+                    <dt class="col-sm-4">Ngày nộp</dt><dd class="col-sm-8"><time datetime="@Model.NgayNop.ToString("yyyy-MM-ddTHH:mm:ss")">@Model.NgayNop.ToString("dd/MM/yyyy HH:mm")</time></dd>
+                    <dt class="col-sm-4">Trạng thái hiện tại</dt><dd class="col-sm-8"><strong>@Model.TrangThai</strong></dd>
+                </dl>
+                <h3 class="h6 fw-bold">Đề cương sơ bộ</h3>
+                <p class="pre-wrap-content">@Model.DeCuongSoBo</p>
+                <h3 class="h6 fw-bold mt-4">Ghi chú</h3>
+                <p class="pre-wrap-content mb-0">@(string.IsNullOrWhiteSpace(Model.GhiChu) ? "Không có ghi chú." : Model.GhiChu)</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card border-0 h-100" aria-labelledby="review-status-title">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3" id="review-status-title">Xét duyệt</h2>
+                <div class="status-timeline">
+                    <div class="status-timeline-item is-current"><span class="status-timeline-marker" aria-hidden="true"></span><div><strong>@Model.TrangThai</strong><p class="text-muted small mb-0">Trạng thái hiện tại của hồ sơ</p></div></div>
+                    @if (Model.NgayXuLy.HasValue)
+                    {
+                        <div class="status-timeline-item"><span class="status-timeline-marker" aria-hidden="true"></span><div><strong>Thông tin xử lý</strong><p class="text-muted small mb-0">@Model.NgayXuLy.Value.ToString("dd/MM/yyyy HH:mm")</p></div></div>
+                    }
+                </div>
+                @if (Model.NgayXuLy.HasValue && !string.IsNullOrWhiteSpace(Model.NhanXetXetDuyet))
+                {
+                    <div class="info-box mt-3"><h3 class="h6 fw-bold">Nhận xét xét duyệt</h3><p class="pre-wrap-content mb-0">@Model.NhanXetXetDuyet</p></div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="card border-0 mt-4" aria-labelledby="defense-schedule-title">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3" id="defense-schedule-title">Lịch bảo vệ đề cương</h2>
+        @if (!Model.LichBaoVeDeCuongs.Any())
+        {
+            <p class="text-muted mb-0">Chưa có lịch bảo vệ đề cương được cập nhật cho hồ sơ này.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th scope="col">Thời gian</th><th scope="col">Hình thức</th><th scope="col">Địa điểm / liên kết</th><th scope="col">Phản biện</th><th scope="col">Trạng thái</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in Model.LichBaoVeDeCuongs.OrderByDescending(l => l.ThoiGianBatDau))
+                        {
+                            <tr><td>@l.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm") – @l.ThoiGianKetThuc.ToString("HH:mm")</td><td>@l.HinhThucBaoVe</td><td>@l.DiaDiemHoacLienKet</td><td>@l.GiangVienPhanBien</td><td>@l.TrangThai</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="card border-0 mt-4" aria-labelledby="assignment-result-title">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3" id="assignment-result-title">Kết quả giao đề tài</h2>
+        @if (Module3Rules.ResultPublished(Model))
+        {
+            <p><strong>@Model.KetQuaGiaoDeTai!.KetQua</strong> <span class="text-muted">· Điểm: @(Model.KetQuaGiaoDeTai.DiemDanhGia?.ToString("0.##") ?? "Không sử dụng")</span></p>
+            <p class="pre-wrap-content">@Model.KetQuaGiaoDeTai.NhanXet</p>
+            <p class="text-muted small mb-0">Cập nhật: @Model.KetQuaGiaoDeTai.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</p>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Kết quả chưa được công bố.</p>
+        }
+    </div>
+</section>
+
+@if (Module3Rules.CanCancel(Model))
+{
+    <form method="post" asp-action="Cancel" asp-route-id="@Model.MaHoSo" class="card border-warning-subtle mt-4" data-confirm="Bạn xác nhận hủy hồ sơ đăng ký này? Chỉ hồ sơ đủ điều kiện mới được hủy.">
+        <div class="card-body p-4"><input type="hidden" name="version" value="@Model.Version" /><h2 class="h6">Hủy hồ sơ</h2><p class="text-muted">Hồ sơ sẽ chuyển sang trạng thái Đã hủy và lịch sử được giữ lại.</p><button type="submit" class="btn btn-outline-danger">Hủy hồ sơ đăng ký</button></div>
+    </form>
+}
+
+<a class="btn btn-outline-custom mt-4" asp-action="Index">Danh sách hồ sơ của tôi</a>

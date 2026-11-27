@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hệ thống quản lý đề tài NCKH</title>
+    <meta name="description" content="@(ViewData["MetaDescription"] ?? "Không gian tìm kiếm, đăng ký và quản lý đề tài nghiên cứu khoa học sinh viên.")" />
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var noIndex = currentController is "Account" or "HoSoCaNhan" or "HoSoSinhVien" or "HoSoDangKyDeTai" or "LichBaoVeDeCuong" or "KetQuaGiaoDeTai" or "TaiKhoan" or "BoMon" or "SinhVien" or "ThongKe"
+            || currentController == "DeTai" && currentAction is not ("Index" or "Details");
+    }
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+
+    <!-- Font và biểu tượng dùng chung -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/research-space.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true" />
+</head>
+<body class="@((ViewContext.RouteData.Values["controller"]?.ToString() is "ThongKe" or "HoSoDangKyDeTai" or "LichBaoVeDeCuong" or "KetQuaGiaoDeTai" or "TaiKhoan" or "BoMon" or "SinhVien") ? "staff-shell" : null)">
+    <a href="#main-content" class="skip-link">Đến nội dung chính</a>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-xxl navbar-custom" aria-label="Điều hướng chính">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand navbar-brand-logo" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Quản lý đề tài NCKH - Trang chủ">
+                    <span class="brand-symbol"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span>Quản lý đề tài NCKH<span class="brand-caption">ĐĂNG KÝ ĐỀ TÀI SINH VIÊN</span></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                        aria-controls="navbarMain" aria-expanded="false" aria-label="Mở hoặc đóng điều hướng">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" asp-controller="Home" asp-action="Index">
+                                <i class="fa-solid fa-house me-1" aria-hidden="true"></i> Trang chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" asp-controller="DeTai" asp-action="Index">
+                                <i class="fa-solid fa-book-bookmark me-1" aria-hidden="true"></i> Danh sách đề tài
+                            </a>
+                        </li>
+                        @if (Context.Session.IsAdmin())
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i> Quản trị
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="Index">Tài khoản</a></li>
+                                    <li><a class="dropdown-item" asp-controller="BoMon" asp-action="Index">Bộ môn</a></li>
+                                    <li><a class="dropdown-item" asp-controller="SinhVien" asp-action="Index">Sinh viên</a></li>
+                                </ul>
+                            </li>
+                        }
+                        @if (Context.Session.IsAdmin() || Context.Session.IsGiangVien())
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-list-check me-1" aria-hidden="true"></i> Công việc
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="HoSoDangKyDeTai" asp-action="Index">Xét duyệt hồ sơ</a></li>
+                                    <li><a class="dropdown-item" asp-controller="LichBaoVeDeCuong" asp-action="Index">Lịch bảo vệ</a></li>
+                                    <li><a class="dropdown-item" asp-controller="KetQuaGiaoDeTai" asp-action="Index">Kết quả giao đề tài</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="ThongKe" asp-action="Dashboard">Dashboard</a></li>
+                                    <li><a class="dropdown-item" asp-controller="ThongKe" asp-action="Index">Thống kê</a></li>
+                                </ul>
+                            </li>
+                        }
+                        @if (Context.Session.IsSinhVien())
+                        {
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-controller="HoSoSinhVien" asp-action="Index">Hồ sơ của tôi</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-controller="HoSoSinhVien" asp-action="Index" asp-fragment="lich-bao-ve">Lịch bảo vệ</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-controller="HoSoCaNhan" asp-action="Index">Hồ sơ cá nhân</a></li>
+                        }
+                        @if (Context.Session.IsLoggedIn())
+                        {
+                            <li class="nav-item">
+                                <button type="button" class="nav-link nav-link-custom border-0 bg-transparent" data-chat-open aria-controls="research-chat-panel" aria-expanded="false">
+                                    <i class="fa-solid fa-robot me-1" aria-hidden="true"></i> Trợ lý AI
+                                </button>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (Context.Session.IsLoggedIn())
+                        {
+                            if (Context.Session.IsAdmin() || Context.Session.IsGiangVien())
+                            {
+                                <a asp-controller="DeTai" asp-action="Create" class="btn btn-primary-custom">
+                                    <i class="fa-solid fa-plus me-1"></i> Tạo Đề Tài Mới
+                                </a>
+                            }
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                <i class="fa-solid fa-user-shield me-1"></i>
+                                @Context.Session.GetHoTen() &middot; @Roles.ToDisplay(Context.Session.GetVaiTro())
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-custom">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i> Đăng xuất
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-custom">
+                                <i class="fa-solid fa-user-plus me-1"></i> Tạo tài khoản
+                            </a>
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary-custom">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Đăng nhập
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if ((ViewContext.RouteData.Values["controller"]?.ToString() is "ThongKe" or "HoSoDangKyDeTai" or "LichBaoVeDeCuong" or "KetQuaGiaoDeTai" or "TaiKhoan" or "BoMon" or "SinhVien") && (Context.Session.IsAdmin() || Context.Session.IsGiangVien()))
+    {
+        <aside class="staff-sidebar" aria-label="Điều hướng quản trị">
+            <p class="staff-sidebar-label">Công việc</p>
+            <a class="staff-link" asp-controller="ThongKe" asp-action="Dashboard"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Tổng quan</a>
+            <a class="staff-link" asp-controller="DeTai" asp-action="Index"><i class="fa-solid fa-book" aria-hidden="true"></i> Đề tài</a>
+            <a class="staff-link" asp-controller="HoSoDangKyDeTai" asp-action="Index"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Hồ sơ đăng ký</a>
+            <a class="staff-link" asp-controller="LichBaoVeDeCuong" asp-action="Index"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Lịch bảo vệ</a>
+            <a class="staff-link" asp-controller="KetQuaGiaoDeTai" asp-action="Index"><i class="fa-solid fa-award" aria-hidden="true"></i> Kết quả</a>
+            <a class="staff-link" asp-controller="ThongKe" asp-action="Index"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Thống kê</a>
+            @if (Context.Session.IsAdmin())
+            {
+                <p class="staff-sidebar-label">Quản trị</p>
+                <a class="staff-link" asp-controller="TaiKhoan" asp-action="Index"><i class="fa-solid fa-users" aria-hidden="true"></i> Tài khoản</a>
+                <a class="staff-link" asp-controller="BoMon" asp-action="Index"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Bộ môn</a>
+                <a class="staff-link" asp-controller="SinhVien" asp-action="Index"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Sinh viên</a>
+            }
+        </aside>
+    }
+
+    <div class="container-fluid px-4 py-4 workspace">
+        <div class="workspace-topline">
+            <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+                </ol>
+            </nav>
+            <span class="today-label"><time datetime="@DateTime.Today.ToString("yyyy-MM-dd")">@DateTime.Today.ToString("dd.MM.yyyy")</time><span class="live-dot" aria-hidden="true"></span></span>
+        </div>
+        <!-- Toast Notification Alerts -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4 rounded-3" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-circle-check fs-4 me-3 text-success"></i>
+                    <div>
+                        <strong>Thành công!</strong> @TempData["SuccessMessage"]
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4 rounded-3" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-triangle-exclamation fs-4 me-3 text-danger"></i>
+                    <div>
+                        <strong>Lỗi nghiệp vụ!</strong> @TempData["ErrorMessage"]
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <main id="main-content" role="main" class="pb-4" tabindex="-1">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer mt-auto">
+        <div class="container py-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                    <p class="mb-1 fw-semibold text-secondary">
+                        <i class="fa-solid fa-book-open me-2" aria-hidden="true"></i>Đề tài 31 · Hệ thống quản lý đề tài nghiên cứu khoa học
+                    </p>
+                    <p class="mb-0 text-muted small">Không gian tìm kiếm, đăng ký và theo dõi đề tài nghiên cứu khoa học sinh viên.</p>
+                </div>
+                <nav class="col-md-5 d-flex flex-wrap justify-content-md-end gap-3" aria-label="Liên kết cuối trang">
+                    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    <a asp-controller="DeTai" asp-action="Index">Danh sách đề tài</a>
+                    <a asp-controller="Home" asp-action="Index" asp-fragment="registration-guide">Hướng dẫn</a>
+                </nav>
+            </div>
+            <div class="site-footer-bottom mt-3 pt-3 small text-muted">Nhóm 4 &copy; @DateTime.Now.Year · Hệ thống quản lý đề tài nghiên cứu khoa học.</div>
+        </div>
+    </footer>
+    <button type="button" class="back-to-top" aria-label="Về đầu trang" hidden><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+    <partial name="_ChatWidget" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/chat-widget.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,39 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+<div class="research-chat" data-chat-widget data-chat-user="@(Context.Session.GetMaTaiKhoan()?.ToString() ?? "guest")" data-chat-timeout="@((Math.Clamp(Configuration.GetValue("AiService:TimeoutSeconds", 90), 5, 180) + 5) * 1000)">
+    <button type="button" class="chat-launcher" data-chat-open aria-controls="research-chat-panel" aria-expanded="false" aria-label="Mở trợ lý nghiên cứu">
+        <i class="fa-solid fa-comments" aria-hidden="true"></i><span>Trợ lý nghiên cứu</span>
+    </button>
+    <section id="research-chat-panel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="research-chat-title" hidden>
+        <header class="chat-header">
+            <span class="chat-avatar" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
+            <div><h2 id="research-chat-title">Trợ lý nghiên cứu</h2><p>Tìm đề tài · Hướng dẫn đăng ký</p></div>
+            <button type="button" class="chat-icon-button" data-chat-close aria-label="Thu gọn trò chuyện"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+        </header>
+        <div class="chat-messages" data-chat-messages role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Nội dung trò chuyện">
+            <div class="chat-message chat-message-assistant"><p>Chào bạn! Mình có thể giúp tìm đề tài và hướng dẫn đăng ký, theo dõi hồ sơ. Bạn cần hỗ trợ gì?</p></div>
+        </div>
+        @if (Context.Session.IsLoggedIn())
+        {
+            <div class="chat-suggestions" aria-label="Câu hỏi gợi ý">
+                <button type="button" data-chat-question="Đề tài nào đang mở?">Đề tài đang mở</button>
+                <button type="button" data-chat-question="Cách đăng ký đề tài?">Cách đăng ký</button>
+                <button type="button" data-chat-question="Khi nào được hủy hồ sơ?">Hủy hồ sơ</button>
+            </div>
+            <p class="chat-status" data-chat-status role="status" hidden></p>
+            <form asp-controller="TroLyAI" asp-action="Ask" method="post" class="chat-composer" data-chat-form>
+                <label for="chat-question" class="visually-hidden">Câu hỏi cho trợ lý nghiên cứu</label>
+                <textarea id="chat-question" name="Question" rows="2" minlength="2" maxlength="1000" required placeholder="Nhập câu hỏi…" aria-describedby="chat-keyboard-hint"></textarea>
+                <div class="chat-composer-bottom">
+                    <span id="chat-keyboard-hint">Enter để gửi · Shift+Enter xuống dòng</span>
+                    <button type="button" class="chat-stop" data-chat-stop hidden>Dừng</button>
+                    <button type="submit" class="chat-send" aria-label="Gửi câu hỏi"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+                </div>
+            </form>
+            <div class="chat-bottom"><span>AI trả lời dựa trên dữ liệu NCKH</span><button type="button" data-chat-clear>Xóa trò chuyện</button></div>
+        }
+        else
+        {
+            <div class="chat-login"><p>Đăng nhập để hỏi trợ lý và tra cứu đề tài.</p><a asp-controller="Account" asp-action="Login" class="btn btn-primary-custom">Đăng nhập</a></div>
+        }
+    </section>
+</div>
